@@ -1,0 +1,8 @@
+sku,name,schedule,unit,pack_size,qty,snapshot_at
+A001,Amoxicillin 500mg caps,,unit,10,400,2026-12-01T06:00:00
+A002,Cetirizine 10mg tabs,,unit,2,30,2026-12-01T06:00:00
+A003,Paracetamol 1g tabs,,unit,10,120,2026-12-01T06:00:00
+A004,Omeprazole 20mg caps,,unit,14,140,2026-12-01T06:00:00
+A005,Loratadine 10mg tabs,,unit,10,50,2026-12-01T06:00:00
+C201,Oxycodone 10mg tabs,CII,unit,100,500,2026-12-01T06:00:00
+C202,Alprazolam 0.5mg tabs,CIV,unit,30,300,2026-12-01T06:00:00

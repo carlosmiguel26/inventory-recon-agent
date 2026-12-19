@@ -1,0 +1,31 @@
+# Demonstrates the unattended schedule: runs every morning on the sample data with the
+# offline model, keeps the trace as an artifact, and fails visibly if the run breaks.
+# Exit code 2 (items escalated to a person) is an expected outcome, not a failure.
+name: scheduled-run
+
+on:
+  schedule:
+    - cron: "0 10 * * 1-5" # 05:00 US Eastern, before the operations team starts
+  workflow_dispatch:
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Run reconciliation
+        run: |
+          set +e
+          recon data/sample --out runs --model offline
+          code=$?
+          if [ "$code" -eq 1 ]; then exit 1; fi
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run-trace
+          path: runs/

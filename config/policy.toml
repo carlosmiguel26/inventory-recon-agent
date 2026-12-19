@@ -1,0 +1,23 @@
+# Decision policy for the reconciliation agent.
+#
+# Every threshold that decides what the agent may resolve on its own lives here,
+# in version control, and is copied into each run's trace. Nothing about what the
+# agent is allowed to decide is left to the prompt or to the model.
+
+[auto_resolve]
+# Largest absolute discrepancy (in base units) the agent may close without a person.
+max_units = 20
+# Minimum confidence the model must report for its explanation.
+min_confidence = 0.8
+# Causes the agent may close on its own, and only after a deterministic check confirms them.
+allowed_causes = ["timing", "unit_of_measure"]
+
+[refuse]
+# Schedules where any non-zero discrepancy always goes to a person.
+# The agent still explains the discrepancy, but never closes it.
+always_escalate_schedules = ["CII"]
+
+[routing]
+# Who receives each kind of escalation.
+default = "inventory-ops"
+controlled_substances = "compliance"
