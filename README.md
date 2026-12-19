@@ -15,6 +15,63 @@ It is a small, self-contained example of how I build agents that run on a schedu
 nobody in the conversation. The scenario is a fictional pharmacy distributor (including
 controlled substances).
 
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph trigger[Trigger]
+        S["Scheduler<br/>GitHub Actions cron (demo)<br/>EventBridge Scheduler (prod)"]
+    end
+
+    subgraph inputs["Inputs: data/sample/"]
+        ERP[(erp_inventory.csv)]
+        CNT[(warehouse_counts.csv)]
+        MOV[(movements.csv)]
+    end
+
+    subgraph app[src/recon]
+        CLI["cli.py<br/>entry point, exit codes"]
+        PIPE["pipeline.py<br/>orchestrates one run"]
+        SRC["sources.py<br/>load + validate inputs"]
+        CHK["checks.py<br/>find gaps, verify causes<br/>(no model)"]
+        LLM["llm.py<br/>prompt + strict parsing"]
+        POL["policy.py<br/>thresholds, refusals, routing"]
+        TRC["trace.py<br/>JSONL trace per run"]
+    end
+
+    CFG[(config/policy.toml)]
+
+    subgraph models[Model]
+        OFF["HeuristicModel<br/>offline, tests and CI"]
+        CL["AnthropicModel<br/>Claude API"]
+    end
+
+    subgraph outputs["Outputs: runs/run_id/"]
+        T[(trace.jsonl)]
+        R[(report.json)]
+        E[(escalations.json)]
+    end
+
+    S --> CLI --> PIPE
+    ERP & CNT & MOV --> SRC
+    PIPE --> SRC
+    PIPE --> CHK
+    PIPE --> LLM
+    LLM --> OFF
+    LLM -.-> CL
+    PIPE --> POL
+    CFG --> POL
+    PIPE --> TRC
+    TRC --> T
+    PIPE --> R
+    PIPE --> E
+    E --> P["People: inventory-ops / compliance"]
+```
+
+`pipeline.py` is the only module that knows the order of the steps. Every other module
+does one job and can be tested on its own; the model sits behind a small interface, so the
+same run works offline (tests, CI) or with Claude.
+
 ## How a run works
 
 ```mermaid
